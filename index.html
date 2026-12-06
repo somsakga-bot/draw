@@ -29,7 +29,7 @@ footer{text-align:center;padding:26px 10px 40px;font-size:clamp(18px,2.6vw,28px)
 .ov{position:fixed;inset:0;background:#030b1fee;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20;text-align:center;padding:20px}
 .ov.show{display:flex}#wn{font-size:clamp(40px,10vw,120px);font-weight:700;color:var(--gold);line-height:1.15;text-shadow:0 0 30px #ffb300}
 .blink{animation:bl .55s steps(1) infinite}@keyframes bl{50%{opacity:.1}}@media(prefers-reduced-motion:reduce){.blink{animation-duration:1.4s}}
-.msg{font-size:clamp(20px,3.6vw,40px);margin-bottom:12px}
+.msg{font-size:clamp(20px,3.6vw,40px);margin-bottom:12px}.msg.ok{color:#39ff5e;font-weight:700;text-shadow:0 0 18px #00e84d,0 0 40px #00c853}#wp{color:#ff4040;font-weight:700;text-shadow:0 0 14px #ff000088}
 .md{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px;width:min(900px,95vw);max-height:85vh;overflow:auto}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--ln);padding:5px 8px;text-align:left}
 #lg input{width:200px}
@@ -66,7 +66,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--ln
 </section></main>
 <footer>ขอแสดงความยินดีกับผู้โชคดีทุกท่าน</footer>
 
-<div class="ov" id="wo"><div class="msg">ยินดีด้วยนะครับ คุณคือผู้โชคดี</div><div id="wn" class="blink"></div><div class="msg" id="wp" style="margin-top:12px"></div><button id="wx" class="g" style="margin-top:14px">ปิด</button></div>
+<div class="ov" id="wo"><div class="msg ok">ยินดีด้วยนะครับ คุณคือผู้โชคดี</div><div id="wn" class="blink"></div><div class="msg" id="wp" style="margin-top:12px"></div><button id="wx" class="g" style="margin-top:14px">ปิด</button></div>
 <div class="ov" id="ho"><div class="md"><h3>ผู้ได้รับรางวัล</h3><div id="ht"></div><div class="row" style="margin-top:10px"><button id="ce">ดาวน์โหลด CSV</button><button class="r" id="wclr">ล้างผลรางวัลทั้งหมด</button><button id="hx">ปิด</button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -90,7 +90,11 @@ async function pull(){try{const j=await(await fetch(API+'?action=state&code='+CO
  setSync('เชื่อมต่อ Google Sheet แล้ว');render()}catch(e){setSync('เชื่อมต่อ Sheet ไม่ได้ — ใช้ข้อมูลในเครื่อง')}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=t=>new Date(t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'medium'});
-let A=0,spinning=false,wheelList=[];
+let A=0,spinning=false,wheelList=[],AC;
+function ac(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function beep(f,t,d,v,ty){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),T=a.currentTime+t;o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g);g.connect(a.destination);o.start(T);o.stop(T+d+.02)}
+const tick=()=>beep(950,0,.04,.12,'square');
+function fanfare(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>beep(f,i*.13,.35,.2,'triangle'));[0,.5,1].forEach(t=>[1047,1319,1568,2093].forEach((f,i)=>beep(f,1+t+i*.07,.3,.1)))}
 
 /* login */
 function login(){if($('pw').value===CODE){sessionStorage.setItem('ld_ok','1');$('lg').classList.remove('show');pull()}else $('pe').textContent='รหัสไม่ถูกต้อง'}
@@ -149,17 +153,17 @@ function drawWheel(){const c=$('cv'),x=c.getContext('2d'),R=c.width/2,l=wheelLis
 
 let t0=0,tm=null;const btn=$('spin');
 const power=()=>Math.min(1,(performance.now()-t0)/2000);
-btn.onpointerdown=e=>{if(btn.disabled||spinning)return;btn.setPointerCapture(e.pointerId);t0=performance.now();tm=setInterval(()=>$('pb').style.width=power()*100+'%',30)};
+btn.onpointerdown=e=>{if(btn.disabled||spinning)return;btn.setPointerCapture(e.pointerId);ac();t0=performance.now();tm=setInterval(()=>$('pb').style.width=power()*100+'%',30)};
 const rel=()=>{if(!tm)return;clearInterval(tm);tm=null;const p=Math.max(.08,power());$('pb').style.width='0';spin(p)};
 btn.onpointerup=rel;btn.onpointercancel=rel;
 
 function spin(p){const pz=curPrize();wheelList=pool().slice();if(!pz||pz.left<1||wheelList.length<1)return;
- spinning=true;btn.disabled=true;const w0=(7+p*26)*(.9+Math.random()*.2),tau=1.3+p*2.2;let last=performance.now(),w=w0,el=0;
- (function f(now){const dt=Math.min(.05,(now-last)/1000);last=now;el+=dt;w=w0*Math.exp(-el/tau);A=(A+w*dt)%TAU;drawWheel();
+ spinning=true;btn.disabled=true;const w0=(7+p*26)*(.9+Math.random()*.2),tau=1.3+p*2.2;let last=performance.now(),w=w0,el=0,lk=-1,lt=0;
+ (function f(now){const dt=Math.min(.05,(now-last)/1000);last=now;el+=dt;w=w0*Math.exp(-el/tau);A=(A+w*dt)%TAU;drawWheel();{const n=wheelList.length,k=Math.floor((((-Math.PI/2-A)%TAU)+TAU)%TAU/(TAU/n))%n;if(k!==lk){lk=k;if(now-lt>30){lt=now;tick()}}}
   if(w>.04)requestAnimationFrame(f);else done(pz)})(performance.now())}
 function done(pz){const n=wheelList.length,s=TAU/n,idx=Math.floor((((-Math.PI/2-A)%TAU)+TAU)%TAU/s)%n,name=wheelList[idx];
  const ts=Date.now();S.win.push({name,prize:pz.name,sp:pz.sp,ts});pz.left--;save();
- $('wn').textContent=name;$('wp').textContent='รางวัล: '+pz.name;$('wn').classList.add('blink');$('wo').classList.add('show');
+ $('wn').textContent=name;$('wp').textContent='รางวัล: '+pz.name;$('wn').classList.add('blink');$('wo').classList.add('show');fanfare();
  clearTimeout(done.t);done.t=setTimeout(()=>$('wn').classList.remove('blink'),10000);
  spinning=false;wheelList=[];render()}
 $('wx').onclick=()=>$('wo').classList.remove('show');
