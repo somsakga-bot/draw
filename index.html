@@ -5,10 +5,10 @@
 <style>
 :root{--bg:#051434;--pn:#0b2764;--ln:#2459b8;--gold:#ffd447;--tx:#eaf2ff;--mut:#9db8ec}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#0d3a8f,var(--bg) 60%) fixed;color:var(--tx);font:15px/1.5 Prompt,sans-serif;min-height:100vh}
-header{display:grid;grid-template-columns:110px 1fr 110px;align-items:center;padding:12px 18px;background:#04102b;border-bottom:2px solid var(--ln)}
-header img{height:84px;max-width:100px;object-fit:contain;cursor:pointer}
+header{display:grid;grid-template-columns:110px 1fr 110px;align-items:center;padding:6px 18px;background:#04102b;border-bottom:2px solid var(--ln)}
+header img{height:68px;max-width:100px;object-fit:contain;cursor:pointer}
 h1{margin:0;text-align:center;font-size:clamp(20px,3.2vw,38px);color:var(--gold);letter-spacing:.5px}
-main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:16px;padding:16px;max-width:1300px;margin:auto}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:16px;padding:12px 16px;align-items:start;max-width:1300px;margin:auto}
 @media(max-width:900px){main{grid-template-columns:1fr}header{grid-template-columns:70px 1fr 10px}header img{height:56px}}
 .card{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:14px}
 h3{margin:0 0 10px;font-size:17px;color:var(--gold)}
@@ -17,7 +17,7 @@ button{background:#1c5ed6;color:#fff;border:0;border-radius:8px;padding:7px 14px
 button:hover{background:#2b72f0}button.g{background:var(--gold);color:#1a2a55;font-weight:700}button.r{background:#a3303f}button:disabled{opacity:.4;cursor:not-allowed}
 input,select{background:#061a45;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;max-width:100%}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-.wheelbox{position:relative;width:min(100%,640px);margin:auto}canvas{width:100%;height:auto;display:block;border-radius:50%;box-shadow:0 0 40px #2f7bff66}
+.wheelbox{position:relative;width:clamp(280px,calc(100vh - 290px),680px);max-width:100%;margin:auto}@media(min-width:901px){main>section:last-child{max-height:calc(100vh - 100px);overflow:auto;padding-right:4px;position:sticky;top:8px}}canvas{width:100%;height:auto;display:block;border-radius:50%;box-shadow:0 0 40px #2f7bff66}
 .ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border:16px solid transparent;border-top:36px solid var(--gold);border-bottom:0;filter:drop-shadow(0 2px 3px #000)}
 #spin{display:block;margin:14px auto 6px;font-size:22px;padding:14px 46px;border-radius:40px;user-select:none;touch-action:none}
 .pw{height:10px;border-radius:5px;background:#061a45;max-width:320px;margin:0 auto;overflow:hidden}.pw i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fc3ff,var(--gold))}
@@ -58,6 +58,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--ln
   <div id="exl" class="hint" style="text-align:left"></div>
  </div>
  <div class="card"><h3>รายชื่อผู้มีสิทธิ (<span id="nc">0</span> คน)</h3>
+  <div class="row"><input id="nm" placeholder="พิมพ์ชื่อสมาชิกที่ต้องการเพิ่ม" style="flex:1"><button class="g" id="na">เพิ่มสมาชิก</button></div>
   <div class="row"><button id="sh">โหลดจาก Google Sheet</button><button class="r" id="nclr">ล้างรายชื่อ</button></div>
   <div class="row"><label>นำเข้าไฟล์ Excel / Word / PDF <input type="file" id="fi" accept=".xlsx,.xls,.csv,.docx,.pdf" multiple></label></div>
   <div class="hint" id="st" style="text-align:left"></div>
@@ -133,6 +134,8 @@ $('fi').onchange=async e=>{let t=0;for(const f of e.target.files){try{const b=aw
    Object.keys(m).sort((a,b)=>b-a).forEach(y=>lines.push(m[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(' ')))}}
  t+=addNames(cleanLines(lines))}catch(err){$('st').textContent='อ่านไฟล์ '+f.name+' ไม่ได้'}}
  e.target.value='';$('st').textContent=`นำเข้าเพิ่ม ${t} รายชื่อ`};
+function addOne(){const v=$('nm').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);if(!v.length)return;const n=addNames(v);$('st').textContent=n?`เพิ่มสมาชิก ${n} คนแล้ว`:'มีชื่อนี้อยู่ในรายชื่อแล้ว';$('nm').value='';$('nm').focus()}
+$('na').onclick=addOne;$('nm').onkeydown=e=>{if(e.key==='Enter')addOne()};
 $('nclr').onclick=()=>{if(confirm('ล้างรายชื่อทั้งหมด?')){S.names=[];save();render()}};
 
 /* prizes */
