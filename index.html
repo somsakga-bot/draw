@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ของขวัญ ปีใหม่ สำหรับผู้ปฏิบัติงาน</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#051434;--pn:#0b2764;--ln:#2459b8;--gold:#ffd447;--tx:#eaf2ff;--mut:#9db8ec}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#0d3a8f,var(--bg) 60%) fixed;color:var(--tx);font:15px/1.5 Prompt,sans-serif;min-height:100vh}
+header{display:grid;grid-template-columns:110px 1fr 110px;align-items:center;padding:12px 18px;background:#04102b;border-bottom:2px solid var(--ln)}
+header img{height:84px;max-width:100px;object-fit:contain;cursor:pointer}
+h1{margin:0;text-align:center;font-size:clamp(20px,3.2vw,38px);color:var(--gold);letter-spacing:.5px}
+main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:16px;padding:16px;max-width:1300px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}header{grid-template-columns:70px 1fr 10px}header img{height:56px}}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:14px}
+h3{margin:0 0 10px;font-size:17px;color:var(--gold)}
+button,select,input{font:inherit}
+button{background:#1c5ed6;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover{background:#2b72f0}button.g{background:var(--gold);color:#1a2a55;font-weight:700}button.r{background:#a3303f}button:disabled{opacity:.4;cursor:not-allowed}
+input,select{background:#061a45;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;max-width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.wheelbox{position:relative;width:min(100%,640px);margin:auto}canvas{width:100%;height:auto;display:block;border-radius:50%;box-shadow:0 0 40px #2f7bff66}
+.ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border:16px solid transparent;border-top:36px solid var(--gold);border-bottom:0;filter:drop-shadow(0 2px 3px #000)}
+#spin{display:block;margin:14px auto 6px;font-size:22px;padding:14px 46px;border-radius:40px;user-select:none;touch-action:none}
+.pw{height:10px;border-radius:5px;background:#061a45;max-width:320px;margin:0 auto;overflow:hidden}.pw i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fc3ff,var(--gold))}
+.hint{text-align:center;color:var(--mut);font-size:13px}
+.pz{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--ln);border-radius:8px;margin-bottom:6px;cursor:pointer}
+.pz.on{background:#164aa8;border-color:var(--gold)}.pz.out{opacity:.45}.pz b{flex:1}.tag{background:var(--gold);color:#1a2a55;border-radius:6px;padding:0 6px;font-size:12px}
+.big{font-size:28px;color:var(--gold);font-weight:700}.chip{display:inline-block;background:#164aa8;border-radius:12px;padding:1px 10px;margin:2px;cursor:pointer;font-size:13px}
+footer{text-align:center;padding:26px 10px 40px;font-size:clamp(18px,2.6vw,28px);color:var(--gold)}
+.ov{position:fixed;inset:0;background:#030b1fee;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20;text-align:center;padding:20px}
+.ov.show{display:flex}#wn{font-size:clamp(40px,10vw,120px);font-weight:700;color:var(--gold);line-height:1.15;text-shadow:0 0 30px #ffb300}
+.blink{animation:bl .55s steps(1) infinite}@keyframes bl{50%{opacity:.1}}@media(prefers-reduced-motion:reduce){.blink{animation-duration:1.4s}}
+.msg{font-size:clamp(20px,3.6vw,40px);margin-bottom:12px}
+.md{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px;width:min(900px,95vw);max-height:85vh;overflow:auto}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--ln);padding:5px 8px;text-align:left}
+#lg input{width:200px}
+</style></head><body>
+<div class="ov show" id="lg"><div class="md" style="width:340px;text-align:center"><h3>เข้าสู่ระบบจับรางวัล</h3><div class="row" style="justify-content:center"><input id="pw" type="password" placeholder="รหัสเข้าใช้งาน" inputmode="numeric"><button class="g" id="go">เข้าสู่ระบบ</button></div><div id="pe" class="hint"></div></div></div>
+
+<header><img id="logo" title="คลิกเพื่อเปลี่ยนโลโก้" alt="โลโก้"><h1>ของขวัญ ปีใหม่ สำหรับผู้ปฏิบัติงาน ด้วยความเสียสละ</h1><span></span></header>
+<input type="file" id="logoIn" accept="image/*" hidden>
+
+<main>
+<section>
+ <div class="card"><div class="wheelbox"><canvas id="cv" width="900" height="900"></canvas><div class="ptr"></div></div>
+ <button class="g" id="spin">กดค้างเพื่อหมุน</button><div class="pw"><i id="pb"></i></div>
+ <div class="hint">กดสั้น = หมุนเบา · กดนาน = หมุนแรงและนานขึ้น</div>
+ <div class="hint" id="cur" style="margin-top:6px;font-size:16px"></div></div>
+</section>
+<section>
+ <div class="card"><h3>รางวัล</h3>
+  <div class="row"><div>คงเหลือรวม <span class="big" id="left">0</span> / <span id="tot">0</span> รางวัล · ผู้มีสิทธิในวง <b id="pc">0</b> คน</div></div>
+  <div id="pl"></div>
+  <div class="row"><input id="pn" placeholder="ชื่อรางวัล" style="flex:1"><input id="pq" type="number" min="1" value="1" style="width:70px"><label><input type="checkbox" id="ps"> รางวัลพิเศษ</label><button id="pa">เพิ่ม</button></div>
+ </div>
+ <div class="card" id="spBox"><h3>สิทธิ์รางวัลพิเศษ</h3>
+  <div class="row"><select id="md"><option value="all">ทุกคนมีสิทธิ (รวมผู้เคยได้รางวัล)</option><option value="np">ตัดผู้เคยได้รางวัลมาแล้ว</option></select></div>
+  <div class="row"><input id="ex" list="dl" placeholder="พิมพ์ชื่อเพื่อตัดสิทธิ์ แล้วกด Enter" style="flex:1"><datalist id="dl"></datalist></div>
+  <div id="exl" class="hint" style="text-align:left"></div>
+ </div>
+ <div class="card"><h3>รายชื่อผู้มีสิทธิ (<span id="nc">0</span> คน)</h3>
+  <div class="row"><button id="sh">โหลดจาก Google Sheet</button><button class="r" id="nclr">ล้างรายชื่อ</button></div>
+  <div class="row"><label>นำเข้าไฟล์ Excel / Word / PDF <input type="file" id="fi" accept=".xlsx,.xls,.csv,.docx,.pdf" multiple></label></div>
+  <div class="hint" id="st" style="text-align:left"></div>
+ </div>
+ <div class="card"><div class="row"><button class="g" id="hb">📋 ดูผู้ได้รับรางวัล (<span id="wc">0</span>)</button><button id="lo">ออกจากระบบ</button></div><div class="hint" id="sy" style="text-align:left"></div></div>
+</section></main>
+<footer>ขอแสดงความยินดีกับผู้โชคดีทุกท่าน</footer>
+
+<div class="ov" id="wo"><div class="msg">ยินดีด้วยนะครับ คุณคือผู้โชคดี</div><div id="wn" class="blink"></div><div class="msg" id="wp" style="margin-top:12px"></div><button id="wx" class="g" style="margin-top:14px">ปิด</button></div>
+<div class="ov" id="ho"><div class="md"><h3>ผู้ได้รับรางวัล</h3><div id="ht"></div><div class="row" style="margin-top:10px"><button id="ce">ดาวน์โหลด CSV</button><button class="r" id="wclr">ล้างผลรางวัลทั้งหมด</button><button id="hx">ปิด</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const CODE='888555',SHEET_ID='17Ju7bbkcKwtS0YVGBYi-DVWN7YZDZlhKk7oIKbPJ3uo',SHEET_TAB='รายชื่อ',KEY='luckydraw_v1',API='https://script.google.com/macros/s/AKfycbxbG63C54BW12RHu5kUA5AMfucma87H7EvWAbPcMmckEL2glHC2d_RnSF-Qp7UaUWut/exec';
+const $=i=>document.getElementById(i),TAU=Math.PI*2;
+const LOGO0='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0b2764" stroke="#ffd447" stroke-width="4"/><path d="M50 18l8 20 22 2-17 14 6 22-19-12-19 12 6-22-17-14 22-2z" fill="#ffd447"/></svg>');
+let S={names:[],prizes:[],win:[],cur:null,mode:'all',ex:[],logo:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('st').textContent='บันทึกในเครื่องไม่ได้ (พื้นที่เต็ม)'}push()};
+const setSync=t=>$('sy').textContent=t;let pushT;
+function push(){clearTimeout(pushT);pushT=setTimeout(async()=>{if(!sessionStorage.getItem('ld_ok'))return;setSync('กำลังบันทึกลง Google Sheet...');
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'save',code:CODE,win:S.win,prizes:S.prizes,cur:S.cur})}),j=await r.json();
+  setSync(j.ok?'บันทึกลง Google Sheet แล้ว '+new Date().toLocaleTimeString('th-TH'):'บันทึก Sheet ไม่สำเร็จ: '+j.error)}catch(e){setSync('บันทึกลง Sheet ไม่ได้ (เก็บในเครื่องแล้ว)')}},600)}
+async function pull(){try{const j=await(await fetch(API+'?action=state&code='+CODE)).json();if(!j.ok)throw 0;
+ if(j.updated){S.win=j.win||[];S.prizes=j.prizes||[];S.cur=j.cur||null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+ else if(S.win.length||S.prizes.length)push();
+ if(j.names&&j.names.length&&!S.names.length)S.names=j.names;
+ setSync('เชื่อมต่อ Google Sheet แล้ว');render()}catch(e){setSync('เชื่อมต่อ Sheet ไม่ได้ — ใช้ข้อมูลในเครื่อง')}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>new Date(t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'medium'});
+let A=0,spinning=false,wheelList=[];
+
+/* login */
+function login(){if($('pw').value===CODE){sessionStorage.setItem('ld_ok','1');$('lg').classList.remove('show');pull()}else $('pe').textContent='รหัสไม่ถูกต้อง'}
+$('go').onclick=login;$('pw').onkeydown=e=>{if(e.key==='Enter')login()};
+if(sessionStorage.getItem('ld_ok')){$('lg').classList.remove('show');setTimeout(pull,0)}
+$('lo').onclick=()=>{sessionStorage.removeItem('ld_ok');location.reload()};
+
+/* logo */
+$('logo').src=S.logo||LOGO0;$('logo').onclick=()=>$('logoIn').click();
+$('logoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logo=r.result;$('logo').src=S.logo;save()};r.readAsDataURL(f)};
+
+/* data helpers */
+const curPrize=()=>S.prizes.find(p=>p.id===S.cur);
+function pool(){const p=curPrize(),won=new Set(S.win.map(w=>w.name));let l=S.names;
+ if(!p||!p.sp){return l.filter(n=>!won.has(n))}
+ if(S.mode==='np')l=l.filter(n=>!won.has(n));return l.filter(n=>!S.ex.includes(n))}
+function addNames(arr){const set=new Set(S.names);let n=0;arr.forEach(x=>{x=String(x||'').trim();if(x&&!set.has(x)){set.add(x);S.names.push(x);n++}});save();render();return n}
+function cleanLines(lines){return lines.map(l=>String(l).replace(/^\s*\d+\s*[\.\)\-:]?\s+/,'').trim()).filter(l=>l&&!/^\d+$/.test(l)&&!/^(ลำดับ|ชื่อ|รายชื่อ|ชื่อ-สกุล|ชื่อ - สกุล|name)$/i.test(l))}
+
+/* import */
+function loadSheet(tab){return new Promise((ok,no)=>{window.google={visualization:{Query:{setResponse:r=>{
+ if(r.status!=='ok'){no(new Error('sheet'));return}
+ ok(cleanLines(r.table.rows.map(row=>{for(const c of row.c||[]){if(c&&c.v!=null&&isNaN(c.v)&&String(c.v).trim())return c.v}return''})))}}}};
+ const s=document.createElement('script');s.onerror=()=>no(new Error('net'));
+ s.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=0${tab?'&sheet='+encodeURIComponent(tab):''}&_=${Date.now()}`;document.head.appendChild(s)})}
+$('sh').onclick=async()=>{$('st').textContent='กำลังโหลด...';let l;
+ try{const j=await(await fetch(API+'?action=names&code='+CODE)).json();if(!j.ok)throw 0;l=j.names}catch(e0){try{l=await loadSheet(SHEET_TAB)}catch(e){try{l=await loadSheet('')}catch(e2){$('st').textContent='โหลดไม่ได้ — ตรวจการ Deploy Apps Script หรือการแชร์ Sheet';return}}}
+ S.names=[];const n=addNames(l);$('st').textContent=`โหลดจาก Google Sheet ${n} รายชื่อ`};
+$('fi').onchange=async e=>{let t=0;for(const f of e.target.files){try{const b=await f.arrayBuffer(),x=f.name.toLowerCase();let lines=[];
+ if(/\.(xlsx|xls|csv)$/.test(x)){const wb=XLSX.read(b),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
+  lines=rows.map(r=>(r||[]).find(c=>c!=null&&isNaN(c)&&String(c).trim())||'')}
+ else if(x.endsWith('.docx')){lines=(await mammoth.extractRawText({arrayBuffer:b})).value.split(/\n+/)}
+ else if(x.endsWith('.pdf')){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const d=await pdfjsLib.getDocument({data:b}).promise;for(let i=1;i<=d.numPages;i++){const c=await(await d.getPage(i)).getTextContent(),m={};
+   c.items.forEach(it=>{const y=Math.round(it.transform[5]/3);(m[y]=m[y]||[]).push(it)});
+   Object.keys(m).sort((a,b)=>b-a).forEach(y=>lines.push(m[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(' ')))}}
+ t+=addNames(cleanLines(lines))}catch(err){$('st').textContent='อ่านไฟล์ '+f.name+' ไม่ได้'}}
+ e.target.value='';$('st').textContent=`นำเข้าเพิ่ม ${t} รายชื่อ`};
+$('nclr').onclick=()=>{if(confirm('ล้างรายชื่อทั้งหมด?')){S.names=[];save();render()}};
+
+/* prizes */
+$('pa').onclick=()=>{const n=$('pn').value.trim(),q=Math.max(1,parseInt($('pq').value)||1);if(!n)return;
+ const p={id:Date.now()+''+Math.random().toString(36).slice(2,5),name:n,qty:q,left:q,sp:$('ps').checked};S.prizes.push(p);if(!S.cur)S.cur=p.id;$('pn').value='';save();render()};
+$('md').onchange=e=>{S.mode=e.target.value;save();render()};
+$('ex').onkeydown=e=>{if(e.key==='Enter'){const v=e.target.value.trim();if(v&&!S.ex.includes(v)){S.ex.push(v);save()}e.target.value='';render()}};
+
+/* wheel */
+function drawWheel(){const c=$('cv'),x=c.getContext('2d'),R=c.width/2,l=wheelList.length?wheelList:pool(),n=l.length;
+ x.clearRect(0,0,c.width,c.height);x.save();x.translate(R,R);
+ if(!n){x.fillStyle='#0b2764';x.beginPath();x.arc(0,0,R-4,0,TAU);x.fill();x.fillStyle='#9db8ec';x.font='36px Prompt';x.textAlign='center';x.fillText('ไม่มีรายชื่อในวง',0,0);x.restore();return}
+ const s=TAU/n,fs=Math.max(7,Math.min(30,R*s*.62));x.rotate(A);x.font=fs+'px Prompt';x.textBaseline='middle';x.textAlign='right';
+ for(let i=0;i<n;i++){x.beginPath();x.moveTo(0,0);x.arc(0,0,R-4,i*s,(i+1)*s);x.closePath();x.fillStyle=i%2?'#123f9a':'#0a2a72';if(n>1&&i===n-1&&n%2)x.fillStyle='#1a56c4';x.fill();
+  x.save();x.rotate(i*s+s/2);x.fillStyle='#eaf2ff';x.fillText(l[i],R-20,0,R*.62);x.restore()}
+ x.restore();x.save();x.translate(R,R);x.beginPath();x.arc(0,0,R-4,0,TAU);x.lineWidth=8;x.strokeStyle='#ffd447';x.stroke();
+ x.beginPath();x.arc(0,0,44,0,TAU);x.fillStyle='#ffd447';x.fill();x.restore()}
+
+let t0=0,tm=null;const btn=$('spin');
+const power=()=>Math.min(1,(performance.now()-t0)/2000);
+btn.onpointerdown=e=>{if(btn.disabled||spinning)return;btn.setPointerCapture(e.pointerId);t0=performance.now();tm=setInterval(()=>$('pb').style.width=power()*100+'%',30)};
+const rel=()=>{if(!tm)return;clearInterval(tm);tm=null;const p=Math.max(.08,power());$('pb').style.width='0';spin(p)};
+btn.onpointerup=rel;btn.onpointercancel=rel;
+
+function spin(p){const pz=curPrize();wheelList=pool().slice();if(!pz||pz.left<1||wheelList.length<1)return;
+ spinning=true;btn.disabled=true;const w0=(7+p*26)*(.9+Math.random()*.2),tau=1.3+p*2.2;let last=performance.now(),w=w0,el=0;
+ (function f(now){const dt=Math.min(.05,(now-last)/1000);last=now;el+=dt;w=w0*Math.exp(-el/tau);A=(A+w*dt)%TAU;drawWheel();
+  if(w>.04)requestAnimationFrame(f);else done(pz)})(performance.now())}
+function done(pz){const n=wheelList.length,s=TAU/n,idx=Math.floor((((-Math.PI/2-A)%TAU)+TAU)%TAU/s)%n,name=wheelList[idx];
+ const ts=Date.now();S.win.push({name,prize:pz.name,sp:pz.sp,ts});pz.left--;save();
+ $('wn').textContent=name;$('wp').textContent='รางวัล: '+pz.name;$('wn').classList.add('blink');$('wo').classList.add('show');
+ clearTimeout(done.t);done.t=setTimeout(()=>$('wn').classList.remove('blink'),10000);
+ spinning=false;wheelList=[];render()}
+$('wx').onclick=()=>$('wo').classList.remove('show');
+
+/* history */
+function hist(){const w=S.win;$('ht').innerHTML=w.length?`<table><tr><th>#</th><th>ชื่อ</th><th>รางวัล</th><th>วันที่ เวลา</th><th></th></tr>${w.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.prize)}${r.sp?' <span class="tag">พิเศษ</span>':''}</td><td>${fmt(r.ts)}</td><td><button class="r" data-u="${i}">ยกเลิก</button></td></tr>`).join('')}</table>`:'<p class="hint">ยังไม่มีผู้ได้รับรางวัล</p>'}
+$('hb').onclick=()=>{hist();$('ho').classList.add('show')};$('hx').onclick=()=>$('ho').classList.remove('show');
+$('ht').onclick=e=>{const i=e.target.dataset.u;if(i==null)return;const r=S.win[i];if(!confirm('ยกเลิกรางวัลของ '+r.name+' ?'))return;
+ const p=S.prizes.find(p=>p.name===r.prize);if(p&&p.left<p.qty)p.left++;S.win.splice(i,1);save();render();hist()};
+$('wclr').onclick=()=>{if(confirm('ล้างผลรางวัลทั้งหมดและคืนจำนวนรางวัล?')){S.win=[];S.prizes.forEach(p=>p.left=p.qty);save();render();hist()}};
+$('ce').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',rows=[['ลำดับ','ชื่อ','รางวัล','ประเภท','วันที่เวลา'],...S.win.map((r,i)=>[i+1,r.name,r.prize,r.sp?'พิเศษ':'ทั่วไป',fmt(r.ts)])];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='ผู้ได้รับรางวัล.csv';a.click()};
+
+/* render */
+function render(){const p=curPrize(),pl=pool();
+ $('pl').innerHTML=S.prizes.map(z=>`<div class="pz ${z.id===S.cur?'on':''} ${z.left<1?'out':''}" data-s="${z.id}"><b>${esc(z.name)}</b>${z.sp?'<span class="tag">พิเศษ</span>':''}<span>เหลือ ${z.left}/${z.qty}</span><button class="r" data-d="${z.id}">✕</button></div>`).join('')||'<p class="hint">เพิ่มรางวัลด้านล่าง</p>';
+ $('left').textContent=S.prizes.reduce((a,z)=>a+z.left,0);$('tot').textContent=S.prizes.reduce((a,z)=>a+z.qty,0);
+ $('pc').textContent=pl.length;$('nc').textContent=S.names.length;$('wc').textContent=S.win.length;
+ $('cur').innerHTML=p?`กำลังจับ: <b style="color:var(--gold)">${esc(p.name)}</b> (เหลือ ${p.left})`:'เลือกรางวัลก่อนหมุน';
+ $('spBox').style.display=p&&p.sp?'':'none';$('md').value=S.mode;
+ $('dl').innerHTML=S.names.map(n=>`<option value="${esc(n)}">`).join('');
+ $('exl').innerHTML=S.ex.length?'ตัดสิทธิ์ (คลิกเพื่อคืนสิทธิ์): '+S.ex.map(n=>`<span class="chip" data-x="${esc(n)}">${esc(n)} ✕</span>`).join(''):'';
+ btn.disabled=spinning||!p||p.left<1||!pl.length;if(!spinning){wheelList=[];drawWheel()}}
+$('pl').onclick=e=>{const d=e.target.dataset.d,s=e.target.closest('[data-s]');
+ if(d){if(!confirm('ลบรางวัลนี้?'))return;S.prizes=S.prizes.filter(z=>z.id!==d);if(S.cur===d)S.cur=null}else if(s&&!spinning)S.cur=s.dataset.s;save();render()};
+$('exl').onclick=e=>{const x=e.target.dataset.x;if(x){S.ex=S.ex.filter(n=>n!==x);save();render()}};
+document.fonts&&document.fonts.ready.then(render);render();
+</script></body></html>
